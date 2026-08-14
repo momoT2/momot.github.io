@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>jobsearch — python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12110F;
+    --surface: #1C1A17;
+    --surface-hover: #232019;
+    --border: #2E2B26;
+    --text: #F0ECE4;
+    --text-dim: #9C968C;
+    --accent: #E0A828;
+    --site-bjs: #5FA8D3;
+    --site-web3: #4FBF8B;
+    --site-wwr: #C97FD4;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 64px 24px 80px;
+  }
+
+  header {
+    margin-bottom: 40px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  form {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 4px 4px 16px;
+    transition: border-color 0.15s ease;
+  }
+
+  form:focus-within {
+    border-color: var(--accent);
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    padding: 12px 0;
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--text-dim);
+  }
+
+  button {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--accent);
+    color: #14120D;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  button:hover {
+    opacity: 0.85;
+  }
+
+  .status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin: 28px 0 16px;
+  }
+
+  .status strong {
+    color: var(--text);
+  }
+
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .job {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .job:hover {
+    background: var(--surface-hover);
+    border-color: #45403A;
+  }
+
+  .job-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .tag-berlinstartupjobs { background: rgba(95, 168, 211, 0.14); color: var(--site-bjs); }
+  .tag-web3career { background: rgba(79, 191, 139, 0.14); color: var(--site-web3); }
+  .tag-weworkremotely { background: rgba(201, 127, 212, 0.14); color: var(--site-wwr); }
+
+  .job-title {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .job-company {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .job-description {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .empty {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text-dim);
+    font-size: 14px;
+    padding: 40px 0;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    margin-top: 20px;
+  }
+
+  footer {
+    margin-top: 56px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    gap: 16px;
+  }
+
+  footer span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  footer .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .search-icon {
+    flex-shrink: 0;
+    color: var(--text-dim);
+    margin-right: 10px;
+  }
+
+  form:focus-within .search-icon {
+    color: var(--accent);
+  }
+
+  .site-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .site-filter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .site-filter:hover {
+    color: var(--text);
+    border-color: #45403A;
+  }
+
+  .site-filter .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .site-filter.active {
+    color: var(--text);
+    border-color: currentColor;
+  }
+
+  .site-filter.active[data-site="all"] { color: var(--accent); }
+  .site-filter.active[data-site="berlinstartupjobs"] { color: var(--site-bjs); }
+  .site-filter.active[data-site="web3career"] { color: var(--site-web3); }
+  .site-filter.active[data-site="weworkremotely"] { color: var(--site-wwr); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">web scraper</p>
+      <h1>Job Search</h1>
+      <p class="subtitle">berlinstartupjobs · web3.career · weworkremotely</p>
+    </header>
+
+    <form method="get" action="/">
+      <span class="search-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <input
+        type="text"
+        name="term"
+        value="python"
+        placeholder="python, javascript, rust..."
+        autofocus
+      >
+      <button type="submit">검색</button>
+    </form>
+
+    
+      <p class="status">
+        <strong>"python"</strong> 검색 결과 — <strong>86</strong>건
+      </p>
+
+      
+        <div class="site-filters" id="siteFilters">
+          <button type="button" class="site-filter active" data-site="all">
+            <span class="dot" style="background: var(--accent)"></span>전체
+          </button>
+          <button type="button" class="site-filter" data-site="berlinstartupjobs">
+            <span class="dot" style="background: var(--site-bjs)"></span>berlinstartupjobs
+          </button>
+          <button type="button" class="site-filter" data-site="web3career">
+            <span class="dot" style="background: var(--site-web3)"></span>web3.career
+          </button>
+          <button type="button" class="site-filter" data-site="weworkremotely">
+            <span class="dot" style="background: var(--site-wwr)"></span>weworkremotely
+          </button>
+        </div>
+
+        <div class="results" id="results">
+          
+            <a class="job" data-site="berlinstartupjobs" href="https://berlinstartupjobs.com/engineering/senior-backend-developer-golang-m-f-d-datatroniq/" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-berlinstartupjobs">berlinstartupjobs</span>
+              </div>
+              <div class="job-title">Senior Backend Developer – Go &amp; Kubernetes</div>
+              
+                <div class="job-company">DATATRONiQ</div>
+              
+              
+                <div class="job-description">DATATRONiQ ist ein Deep-Tech-Startup aus Deutschland für Industrial IoT und Edge AI. Als Senior Backend Developer baust Du die Go-Services für unsere Plattform. Sie reichen vom Datenstrom aus der Produktion bis zur Inferenz am Edge. Dein Code nimmt Telemetrie aus laufenden Maschinenparks auf, stößt ML-Pipelines an und liefert Erkenntnisse an das Dashboard. Alles läuft auf...</div>
+              
+            </a>
+          
+            <a class="job" data-site="berlinstartupjobs" href="https://berlinstartupjobs.com/engineering/senior-data-scientist-datatroniq/" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-berlinstartupjobs">berlinstartupjobs</span>
+              </div>
+              <div class="job-title">Senior Data Scientist – Python, ML &amp; Signal-Processing</div>
+              
+                <div class="job-company">DATATRONiQ</div>
+              
+              
+                <div class="job-description">DATATRONiQ ist ein Deep-Tech-Startup aus Deutschland für Industrial IoT und Edge AI. Als Senior Data Scientist bei uns trainierst Du Machine-Learning-Modelle auf Basis von realen Maschinen- und Sensordaten – weltweit, vom mittelständischen Fertiger bis zum DAX-Konzern. Anomalieerkennung, Predictive Maintenance und Qualitätsüberwachung in Echtzeit. Die Daten sind echt, die Maschinen stehen in laufenden Produktionen, und Deine...</div>
+              
+            </a>
+          
+            <a class="job" data-site="berlinstartupjobs" href="https://berlinstartupjobs.com/engineering/senior-fullstack-developer-typescript-javascript-node-js-datatroniq/" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-berlinstartupjobs">berlinstartupjobs</span>
+              </div>
+              <div class="job-title">Senior Frontend Developer – TypeScript, React &amp; Design-Gespür</div>
+              
+                <div class="job-company">DATATRONiQ</div>
+              
+              
+                <div class="job-description">DATATRONiQ ist ein Deep-Tech-Startup aus Deutschland für Industrial IoT und Edge AI. Als Senior Frontend Developer entwickelst Du das Dashboard, mit dem Kunden weltweit ihre Produktion überwachen – vom mittelständischen Fertiger bis zum DAX-Konzern. Du verantwortest unseren React- und TypeScript-Stack und machst mit Deinem Code Anomalien sichtbar und Device-Management bedienbar. Erkenntnisse aus unserer Edge-AI bringst...</div>
+              
+            </a>
+          
+            <a class="job" data-site="berlinstartupjobs" href="https://berlinstartupjobs.com/engineering/django-software-entwicklerin-m-w-d-sourcecast/" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-berlinstartupjobs">berlinstartupjobs</span>
+              </div>
+              <div class="job-title">Django Software-Entwickler:in (m/w/d)</div>
+              
+                <div class="job-company">Sourcecast</div>
+              
+              
+                <div class="job-description">Hey! Wir sind die Sourcecast GmbH, ein Softwarehaus mit dem Anspruch, erstklassige Software-Lösungen umzusetzen. Unsere Vision? Fortschrittliche, skalierbare Softwarelösungen, die wirklich etwas bewegen. Momentan liegt unser Fokus auf Digitalisierung im Bereich Gesundheitswesen, Legal Tech und Künstliche Intelligenz. Dafür suchen wir Dich: eine:n Django Entwickler:in mit Leidenschaft für Code und Lust auf ein kleines, freundliches Team,...</div>
+              
+            </a>
+          
+            <a class="job" data-site="berlinstartupjobs" href="https://berlinstartupjobs.com/engineering/senior-full-stack-developer-data-scientist-remote-friendly-aidar/" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-berlinstartupjobs">berlinstartupjobs</span>
+              </div>
+              <div class="job-title">Senior Full-Stack Developer / Data Scientist (remote-friendly)</div>
+              
+                <div class="job-company">AIDAR</div>
+              
+              
+                <div class="job-description">AIDAR is building the future of artist scouting. We help A&amp;Rs and music professionals discover artists that truly fit their creative vision — using personalized AI agents that scout the global music landscape 24/7. The product is live, the beta is working, and we already have paying customers and EXIST AI Transfer funding. Role Now,...</div>
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-engineer-rust-python-asset-pricing-hedging-bitpanda/150010" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Engineer Rust Python Asset Pricing Hedging</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-engineer-asset-pricing-hedging-bitpanda/103283" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Engineer Asset Pricing Hedging</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-engineer-python-asset-pricing-hedging-bitpanda/149554" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Engineer Python Asset Pricing Hedging</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-qa-engineer-exploratory-python-trading-technologies-binance/150664" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior QA Engineer Exploratory Python Trading Technologies</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-software-development-engineer-in-test-automation-python-trading-technologies-binance/150607" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Software Development Engineer in Test Automation Python Trading Technologies</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/it-junior-python-developer-london-b2c2/144971" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">IT Junior Python Developer London</div>
+              
+                <div class="job-company">B2c2</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-software-engineer-python-asset-pricing-hedging-bitpanda/101436" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Software Engineer Python Asset Pricing Hedging</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-developer-python-dv-equities-dvtrading/149355" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Developer Python DV Equities</div>
+              
+                <div class="job-company">Dvtrading</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-solutions-engineer-api-python-node-js-binance/148589" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Solutions Engineer API Python Node.JS</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-api-solutions-engineer-python-node-js-binance/146936" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior API Solutions Engineer Python Node.JS</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/jr-mid-python-developer-accounting-team-b2c2/138510" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">JrMid Python Developer Accounting Team</div>
+              
+                <div class="job-company">B2c2</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/lead-python-developer-defi-infrastructure-connecthum/145672" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Lead Python Developer DeFi Infrastructure</div>
+              
+                <div class="job-company">ConnectHum</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/security-engineer-python-binance/144925" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Security Engineer Python</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/principal-software-engineer-backend-python-golang-zscaler/143950" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Principal Software Engineer Backend Python Golang</div>
+              
+                <div class="job-company">Zscaler</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-engineer-python-institutional-blockchain/143870" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Engineer Python Institutional</div>
+              
+                <div class="job-company">Blockchain</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/backend-engineer-python-node-js-crypto-com/143612" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Backend Engineer Python Node.js</div>
+              
+                <div class="job-company">Crypto.com</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/back-end-engineer-python-bluecubeservices/142937" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">BackEnd Engineer Python</div>
+              
+                <div class="job-company">Bluecubeservices</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/quantitative-developer-c-java-go-python-coins/142903" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Quantitative Developer C++ Java Go Python</div>
+              
+                <div class="job-company">Coins.ph</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/data-engineer-python-bitpanda/141465" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Data Engineer Python</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/binance-accelerator-program-infrastructure-security-python-llm-binance/141232" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Binance Accelerator Program Infrastructure Security Python LLM</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-engineer-python-go-data-backend-kronosresearch/140542" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Engineer Python Go Data+Backend</div>
+              
+                <div class="job-company">Kronosresearch</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/fullstack-engineer-web3-react-node-python-hotstufflabs/140432" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Fullstack EngineerWeb3 React Node Python</div>
+              
+                <div class="job-company">Hotstuff Labs</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-software-engineer-full-stack-django-android-ai-fully-remote-dorbeleitconsulting/139621" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Software Engineer FullStack Django Android AI Fully Remote</div>
+              
+                <div class="job-company">dorbeleitconsulting</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-engineer-blockchain-team-wallet/133737" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Engineer Blockchain team</div>
+              
+                <div class="job-company">Wallet</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-qa-engineer-exploratory-python-trading-tech-binance/116412" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior QA Engineer Exploratory Python Trading Tech</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/contract-senior-backend-developer-python-themotleyfool/112026" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Contract Senior Backend Developer Python</div>
+              
+                <div class="job-company">Themotleyfool</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-blockchain-developer-scionstaffing/111268" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Blockchain Developer</div>
+              
+                <div class="job-company">Scion Staffing</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/backend-engineer-python-web3-bitpanda/104560" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Backend Engineer Python Web3</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/devops-engineer-aws-python-bitpanda/107336" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">DevOps Engineer AWS Python</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-engineer-python-web3-bitpanda/107801" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Engineer Python Web3</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-developer-exchange-middle-and-back-office-crypto-com/107851" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Developer Exchange Middle and Back office</div>
+              
+                <div class="job-company">Crypto.com</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-backend-engineer-python-solidity-smart-contracts-bitpanda/106868" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Backend Engineer Python Solidity Smart Contracts</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-developer-launchpadtechnologiesinc/73690" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Developer</div>
+              
+                <div class="job-company">Launchpadtechnologiesinc</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/staff-software-development-engineer-python-automation-networking-zscaler/106749" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Staff Software Development EngineerPython Automation Networking</div>
+              
+                <div class="job-company">Zscaler</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/full-stack-python-developer-cloud-iot-blockchain-agile-expertise-synechron/104974" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Full Stack Python Developer Cloud IoT Blockchain Agile Expertise</div>
+              
+                <div class="job-company">Synechron</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-soft-engineer-junior-mid-ai-agents-crypto-almanak/104668" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Soft. Engineer JuniorMid AI Agents Crypto</div>
+              
+                <div class="job-company">Almanak</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/principal-software-engineer-rust-python-fmr/104658" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Principal Software Engineer RUST Python</div>
+              
+                <div class="job-company">Fmr</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-engineer-jimmytechnologies/103826" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Engineer</div>
+              
+                <div class="job-company">Jimmy Technologies</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/staff-software-development-engineer-python-automation-zscaler/103743" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Staff Software Development Engineer Python Automation</div>
+              
+                <div class="job-company">Zscaler</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-engineer-wallet/102131" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Engineer</div>
+              
+                <div class="job-company">Wallet</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-engineer-wallet/102084" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Engineer</div>
+              
+                <div class="job-company">Wallet</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-developer-with-blockchain-daml-or-solidity-phaxis/101070" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Developer with Blockchain DAML or Solidity</div>
+              
+                <div class="job-company">Phaxis</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-backend-engineer-python-pricing-hedging-services-bitpanda/83648" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Backend Engineer Python Pricing Hedging Services</div>
+              
+                <div class="job-company">Bitpanda</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-engineer-python-java-binance/100575" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Engineer Python + Java</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-staff-engineer-backend-python-paypal/100211" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Staff Engineer – Backend Python</div>
+              
+                <div class="job-company">Paypal</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-engineer-wehrtyou/99794" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Engineer</div>
+              
+                <div class="job-company">Wehrtyou</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-engineer-wehrtyou/99793" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Engineer</div>
+              
+                <div class="job-company">Wehrtyou</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-engineer-wehrtyou/99792" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Engineer</div>
+              
+                <div class="job-company">Wehrtyou</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-golang-developer-crypto-blockchain-for-a-100-remote-6-month-w-2-contract-with-benefits-catalyte/99552" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Golang Developer Crypto Blockchain a 100% remote 6 month + W2 contract with benefits.</div>
+              
+                <div class="job-company">Catalyte</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-analytics-developer-data-platform-quant-analytics-java-python-crypto-com/99343" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Analytics Developer Data Platm Quant Analytics Java Python</div>
+              
+                <div class="job-company">Crypto.com</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-data-engineer-finance-technology-crypto-com/99098" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Data Engineer Finance Technology</div>
+              
+                <div class="job-company">Crypto.com</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-data-engineer-financial-technology-crypto-com/98930" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Data Engineer Financial Technology</div>
+              
+                <div class="job-company">Crypto.com</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-developer-100-remote-eur-bitfinex/97461" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Developer 100% Remote EUR</div>
+              
+                <div class="job-company">Bitfinex</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-developer-100-remote-eur-2-bitfinex/97130" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Developer 100% Remote EUR 2</div>
+              
+                <div class="job-company">Bitfinex</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-developer-100-remote-eur-bitfinex/97129" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Developer 100% Remote EUR</div>
+              
+                <div class="job-company">Bitfinex</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-software-engineer-java-python-llm-binance/96800" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Software Engineer Java Python LLM</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/software-engineer-python-aurora-dev/95946" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Software Engineer Python</div>
+              
+                <div class="job-company">Aurora Labs</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-engineer-blockchain-fireblocks/95443" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Engineer Blockchain</div>
+              
+                <div class="job-company">Fireblocks</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/backend-software-developer-senior-python-f-m-ledger/94570" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Backend Software Developer Senior Python f m</div>
+              
+                <div class="job-company">Ledger</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-developer-mobile-cloud-iot-and-blockchain-technologies-synechron/94485" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Developer Mobile Cloud IoT and Blockchain Technologies</div>
+              
+                <div class="job-company">Synechron</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-developer-tradingview/94395" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior python developer</div>
+              
+                <div class="job-company">TradingView</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/backend-developer-go-python-tradingview/94380" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Backend developer Go Python</div>
+              
+                <div class="job-company">TradingView</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/back-end-python-engineer-assistant-vice-president-vice-president-icapital/94340" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Back End Python Engineer Assistant Vice President Vice President</div>
+              
+                <div class="job-company">iCapital</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/team-lead-python-cryptology/92606" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Team Lead python</div>
+              
+                <div class="job-company">Cryptology</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-software-engineer-go-python-swissblock/92483" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Software Engineer Go Python</div>
+              
+                <div class="job-company">Swissblock</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-backend-engineer-blockchain-fireblocks/90673" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Backend Engineer Blockchain</div>
+              
+                <div class="job-company">Fireblocks</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/sdet-python-trading-tech-binance/90446" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">SDET Python Trading Tech</div>
+              
+                <div class="job-company">Binance</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/python-backend-engineer-capital/90083" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Python Backend Engineer</div>
+              
+                <div class="job-company">capital.com</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-developer-b2c2/88440" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Developer</div>
+              
+                <div class="job-company">B2C2</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/mid-python-developer-b2c2/88439" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Mid Python Developer</div>
+              
+                <div class="job-company">B2C2</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/engineering-team-lead-python-golang-chainstack/87878" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Engineering Team Lead Python Golang</div>
+              
+                <div class="job-company">Chainstack</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/senior-python-developer-with-blockchain-experience-yeagerai/87345" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Senior Python Developer with Blockchain Experience</div>
+              
+                <div class="job-company">YeagerAI</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/community-marketing-manager-bluesky/87189" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Community Marketing Manager</div>
+              
+                <div class="job-company">Bluesky</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/feed-algorithmics-engineer-bluesky/87188" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Feed Algorithmics Engineer</div>
+              
+                <div class="job-company">Bluesky</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="web3career" href="https://web3.career/truflation-ambassador-truflation/87125" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-web3career">web3career</span>
+              </div>
+              <div class="job-title">Truflation Ambassador</div>
+              
+                <div class="job-company">Truflation</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="weworkremotely" href="https://weworkremotely.com/remote-jobs/toptal-python-backend-development-talent-with-rag-and-agentic-ai-experience" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-weworkremotely">weworkremotely</span>
+              </div>
+              <div class="job-title">Python Backend Development Talent with RAG and Agentic AI Experience</div>
+              
+                <div class="job-company">Toptal</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="weworkremotely" href="https://weworkremotely.com/remote-jobs/proxify-ab-senior-fullstack-developer-python-3" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-weworkremotely">weworkremotely</span>
+              </div>
+              <div class="job-title">Senior Fullstack Developer (Python)</div>
+              
+                <div class="job-company">Proxify AB</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="weworkremotely" href="https://weworkremotely.com/remote-jobs/proxify-ab-senior-backend-developer-python-9" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-weworkremotely">weworkremotely</span>
+              </div>
+              <div class="job-title">Senior Backend Developer (Python)</div>
+              
+                <div class="job-company">Proxify AB</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="weworkremotely" href="https://weworkremotely.com/remote-jobs/proxify-ab-senior-data-engineer-python-1" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-weworkremotely">weworkremotely</span>
+              </div>
+              <div class="job-title">Senior Data Engineer (Python)</div>
+              
+                <div class="job-company">Proxify AB</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="weworkremotely" href="https://weworkremotely.com/remote-jobs/toptal-devops-engineer-python" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-weworkremotely">weworkremotely</span>
+              </div>
+              <div class="job-title">DevOps Engineer (Python)</div>
+              
+                <div class="job-company">Toptal</div>
+              
+              
+            </a>
+          
+            <a class="job" data-site="weworkremotely" href="https://weworkremotely.com/remote-jobs/toptal-full-stack-engineer-python-temporal-remote-latam-europe" target="_blank" rel="noopener">
+              <div class="job-top">
+                <span class="tag tag-weworkremotely">weworkremotely</span>
+              </div>
+              <div class="job-title">Full-Stack Engineer (Python + Temporal) | Remote | LATAM &amp; Europe</div>
+              
+                <div class="job-company">Toptal</div>
+              
+              
+            </a>
+          
+        </div>
+
+        <div class="empty" id="emptyFiltered" style="display: none;">이 사이트에는 해당 검색어의 공고가 없습니다.</div>
+      
+    
+
+    <footer>
+        <div class="footer-sites">
+            파이썬 챌린지 76기 졸업작품
+        </div>
+        <div class="footer-credit">
+            Made by <a href="https://github.com/momoT2">momot</a>
+        </div>
+    </footer>
+  </div>
+
+  <script>
+    const filterButtons = document.querySelectorAll(".site-filter");
+    const jobCards = document.querySelectorAll(".job");
+    const emptyFiltered = document.getElementById("emptyFiltered");
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selected = btn.dataset.site;
+
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        let visibleCount = 0;
+        jobCards.forEach((card) => {
+          const match = selected === "all" || card.dataset.site === selected;
+          card.style.display = match ? "block" : "none";
+          if (match) visibleCount += 1;
+        });
+
+        emptyFiltered.style.display = visibleCount === 0 ? "block" : "none";
+      });
+    });
+  </script>
+</body>
+</html>
